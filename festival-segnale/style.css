@@ -340,3 +340,25 @@ button:focus {
 }
 .meteo-valori:empty { display: none; }
 .meteo-fonte { color: #46564b; font-size: 0.875rem; }
+.news-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.news-item {
+  padding: 1rem;
+  border: 1px solid #b7c0b7;
+  border-radius: 0.75rem;
+  background: #ffffff;
+}
+
+.news-item p {
+  margin: 0 0 0.5rem;
+}
+
+@media (min-width: 600px) {
+  .news-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
