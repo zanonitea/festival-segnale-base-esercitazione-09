@@ -59,19 +59,43 @@ function mostraProgramma() {
 }
 
 // 5. Richiesta dei file: risposta HTTP, lettura JSON e avvio del rendering.
+const urlEventiCSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRU9UFfmFMZWybKdjntLppuPNgUv1JVqWtZyMIUL627vqrYiydyFXCZUa2kbJfWbp0sD94vVL3Xeasw/pub?gid=186289312&single=true&output=csv';
+const urlSediCSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRU9UFfmFMZWybKdjntLppuPNgUv1JVqWtZyMIUL627vqrYiydyFXCZUa2kbJfWbp0sD94vVL3Xeasw/pub?gid=398880115&single=true&output=csv';
+
+function leggiCSV(url) {
+  return new Promise((resolve, reject) => {
+    Papa.parse(url, {
+      download: true,
+      header: true,
+      skipEmptyLines: 'greedy',
+      complete: function (risultato) {
+        if (risultato.errors.length > 0) {
+          reject(new Error('Errore nella lettura del CSV'));
+          return;
+        }
+        resolve(risultato.data);
+      },
+      error: function (errore) {
+        reject(errore);
+      }
+    });
+  });
+}
+
 async function caricaProgramma() {
   elenco.replaceChildren();
   messaggio.textContent = 'Caricamento del programma…';
+
   try {
-    const rispostaEventi = await fetch('dati/eventi.json');
-    if (!rispostaEventi.ok) throw new Error('File eventi non disponibile');
-    const datiEventi = await rispostaEventi.json();
-    const rispostaSedi = await fetch('dati/sedi.json');
-    if (!rispostaSedi.ok) throw new Error('File sedi non disponibile');
-    const datiSedi = await rispostaSedi.json();
+    const [datiEventi, datiSedi] = await Promise.all([
+      leggiCSV(urlEventiCSV),
+      leggiCSV(urlSediCSV)
+    ]);
+
     if (!Array.isArray(datiEventi) || !Array.isArray(datiSedi)) {
-      throw new Error('I file devono contenere elenchi JSON');
+      throw new Error('I CSV non contengono elenchi validi');
     }
+
     eventi = datiEventi;
     sedi = datiSedi;
     mostraProgramma();
@@ -81,5 +105,6 @@ async function caricaProgramma() {
     console.error(errore);
   }
 }
+
 
 caricaProgramma();
